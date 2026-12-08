@@ -11,6 +11,9 @@ const review = byId('review');
 const status = byId('status');
 const placeStatus = byId('place-status');
 const portal = byId('portal');
+const gloss = byId('gloss');
+// Only readers of another language need the report repeated in theirs.
+const needsGloss = document.documentElement.lang !== draft.lang;
 const wasteTypes = [...form.querySelectorAll('.chips input')];
 const mapPins = [...document.querySelectorAll('.map-pin')];
 const locate = byId('locate');
@@ -128,6 +131,45 @@ function reportText(entry) {
   ].filter(Boolean).join('\n\n');
 }
 
+// The report in the page language, built from the same observation as reportText.
+// Keep the two in step: a line added to one belongs in the other.
+function glossLines(entry) {
+  const seen = new Date(entry.date + 'T00:00:00Z');
+  const date = Number.isNaN(seen.getTime()) ? entry.date :
+    new Intl.DateTimeFormat(document.documentElement.lang, { dateStyle: 'long', timeZone: 'UTC' }).format(seen);
+  const items = wasteTypes.filter(input => entry.items.includes(input.value))
+    .map(input => input.parentElement.textContent.trim()).join(', ');
+  return [
+    gloss.dataset.header,
+    gloss.dataset.seen.replace('{date}', () => date).replace('{place}', () => gloss.dataset[entry.place]),
+    items ? gloss.dataset.types.replace('{items}', () => items) : '',
+    entry.notes.trim(),
+    gloss.dataset.closing
+  ].filter(Boolean);
+}
+
+function syncGloss() {
+  gloss.hidden = !needsGloss || !prepared;
+  if (gloss.hidden) return;
+  byId('gloss-text').replaceChildren(...glossLines(prepared).map(line => {
+    const paragraph = document.createElement('p');
+    paragraph.textContent = line;
+    return paragraph;
+  }));
+  byId('gloss-edited').hidden = draft.value === reportText(prepared);
+}
+
+// Show the whole report. A review box that scrolls hides part of what is sent.
+function fitDraft() {
+  if (review.hidden) return;
+  const top = window.scrollY;
+  draft.style.overflowY = 'hidden';
+  draft.style.height = 'auto';
+  draft.style.height = draft.scrollHeight + draft.offsetHeight - draft.clientHeight + 'px';
+  // Collapsing the box to measure it can shorten the page and move the view.
+  window.scrollTo(window.scrollX, top);
+}
+
 function hasWork(entry) {
   return Boolean(prepared || entry.place || entry.items.length || entry.notes || entry.date !== day.max || hasPhotos());
 }
@@ -199,7 +241,11 @@ function switchView(reviewing, focus = true) {
   byId(reviewing ? 'review-photo-slot' : 'form-photo-slot').append(byId('photo-tool'));
   syncHandoff();
   byId('keep').hidden = !prepared || draft.value === reportText(prepared);
-  if (reviewing) byId('portal-place').textContent = places[prepared.place].note;
+  if (reviewing) {
+    byId('portal-place').textContent = places[prepared.place].note;
+    syncGloss();
+    fitDraft();
+  }
   if (focus) byId(reviewing ? 'heading' : 'form-heading').focus();
 }
 
@@ -302,8 +348,12 @@ for (const pin of mapPins) {
 draft.addEventListener('input', () => {
   status.textContent = '';
   draft.removeAttribute('aria-invalid');
+  fitDraft();
+  syncGloss();
   saveDraft();
 });
+// A different width wraps the report onto a different number of lines.
+window.addEventListener('resize', fitDraft);
 
 // The city form opens in its own tab, so each value is copied when the form asks
 // for it. The clipboard holds one value: only the latest copy stays confirmed.

@@ -163,6 +163,12 @@
         <li class="step">
           <h3><label for="draft">{{reportText}}</label> <span class="soft">({{editable}})</span></h3>
           <textarea id="draft" lang="de" rows="7" spellcheck="true" aria-describedby="status"></textarea>
+          <!-- The same report in the page language, for readers who do not read German. -->
+          <div id="gloss" class="gloss" hidden data-header="{{glossHeader}}" data-seen="{{glossSeen}}" data-path="{{glossPath}}" data-bridge="{{glossBridge}}" data-types="{{glossTypes}}" data-closing="{{glossClosing}}">
+            <strong>{{glossTitle}}</strong>
+            <div id="gloss-text"></div>
+            <p id="gloss-edited" hidden>{{glossEdited}}</p>
+          </div>
           <button type="button" class="small-btn" id="copy">{{copyText}}</button>
           <p role="status" id="status" class="status" data-copied="{{copied}}" data-manual="{{copyManual}}" data-empty="{{emptyDraft}}"></p>
           <p class="handoff-hint">{{whatHint}}</p>
