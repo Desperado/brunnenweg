@@ -6,11 +6,32 @@ Live at **https://brunnenweg.vercel.app**
 
 This is an independent neighbourhood project. It does not send reports itself: you submit them in the city form.
 
+## Why this exists
+
+The shortest way from Bärbel-Bohley-Ring to Brunnenstraße and Gesundbrunnen station is a footpath that runs behind Ramlerstraße 27 and under Swinemünder Brücke. According to the [footpath campaign](https://fussweg-brunnenviertel.de/en), the path crosses private land (parcel 349) and the city's street cleaning covers public streets only. Waste gets dumped there, and the campaign asks residents to report it through the city's Ordnungsamt form.
+
+Reporting is harder than it sounds:
+
+- The city form is in German, and not every neighbour writes official German comfortably.
+- The path has no street address. The form asks where the problem is, so a report needs wording an officer can find, such as "Fußweg hinter der Ramlerstraße 27, vom Bärbel-Bohley-Ring zur Swinemünder Brücke".
+- The form has several steps and asks for the location before the text.
+
+Brunnenweg takes care of the wording and the order, and leaves the sending to you. It covers two spots because those are the two the campaign documents: the path itself and the passage under the bridge.
+
 ## How it works
 
 1. Pick the spot and the date, say what you saw, and add a note or photos if you like.
 2. The page writes the report text in German. The English page also shows what that text says in English.
 3. The review screen lists what the city form asks for, in the form's own order, each with a copy button. The form opens in a new tab.
+
+## Why it is built this way
+
+- **It does not submit the report for you.** You send it in the city's own form, so it reaches the office through its normal channel and this page never learns who you are.
+- **The German comes from fixed choices, not from translation.** The place, the date and each waste type map to German wording written in advance, so the core of every report is correct German. Only the optional note depends on your own German or on the translator.
+- **Translation happens on the device.** A note can say where and when you walk, and sending it to a translation service would undo the point of having no backend. The price is a one-off download of about 28 MB and a small model that can get waste vocabulary wrong, which is one more reason the fixed choices come first.
+- **Location only suggests.** "Use my location" preselects one of the two spots and asks you to confirm it. The report names the place in words and never contains coordinates.
+- **The city form opens in a new tab.** Its first step asks for the location and a later one for the text, so this page stays open beside it and each value has its own copy button.
+- **No framework.** The page is plain HTML, CSS and JavaScript modules with one dependency, the translator. The build only fills in the two languages and fetches the model, so the source stays easy to read and to adapt for another street.
 
 ## Privacy
 
