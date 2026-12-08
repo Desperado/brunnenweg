@@ -12,8 +12,9 @@ const status = byId('status');
 const placeStatus = byId('place-status');
 const portal = byId('portal');
 const gloss = byId('gloss');
-// Only readers of another language need the report repeated in theirs.
-const needsGloss = document.documentElement.lang !== draft.lang;
+// True when the page is read in a language other than the report's: those readers
+// get the report repeated in theirs and the note translator ready to use.
+const otherLanguage = document.documentElement.lang !== draft.lang;
 const wasteTypes = [...form.querySelectorAll('.chips input[type=checkbox]')];
 const amounts = [...form.querySelectorAll('input[name=amount]')];
 const mapPins = [...document.querySelectorAll('.map-pin')];
@@ -122,6 +123,15 @@ function observation() {
   };
 }
 
+// A machine translation can be wrong in ways its author cannot see, so the report
+// says where the wording came from and quotes the original for the office to check.
+function noteText(entry) {
+  const original = entry.notes.trim();
+  if (!entry.germanNotes) return original;
+  return entry.germanNotes + '\n\n(Maschinell aus dem Englischen übersetzt.' +
+    (original ? ' Originaltext: „' + original + '“)' : ')');
+}
+
 function reportText(entry) {
   const date = entry.date.split('-').reverse().join('.');
   return [
@@ -129,7 +139,7 @@ function reportText(entry) {
     'Am ' + date + ' habe ich ' + places[entry.place].sentence + ' Abfall gesehen.',
     entry.items.length ? 'Art des Abfalls: ' + entry.items.join(', ') + '.' : '',
     entry.amount ? 'Menge: ' + entry.amount + '.' : '',
-    entry.germanNotes || entry.notes.trim(),
+    noteText(entry),
     'Bitte prüfen Sie die Ablagerung und veranlassen Sie die Beseitigung.'
   ].filter(Boolean).join('\n\n');
 }
@@ -149,12 +159,13 @@ function glossLines(entry) {
     items ? gloss.dataset.types.replace('{items}', () => items) : '',
     entry.amount && amount ? gloss.dataset.amount.replace('{amount}', () => amount) : '',
     entry.notes.trim(),
+    entry.germanNotes ? gloss.dataset.translated : '',
     gloss.dataset.closing
   ].filter(Boolean);
 }
 
 function syncGloss() {
-  gloss.hidden = !needsGloss || !prepared;
+  gloss.hidden = !otherLanguage || !prepared;
   if (gloss.hidden) return;
   byId('gloss-text').replaceChildren(...glossLines(prepared).map(line => {
     const paragraph = document.createElement('p');
@@ -258,7 +269,7 @@ function switchView(reviewing, focus = true) {
 function restore(state) {
   form.reset();
   forgetTranslation();
-  byId('note-assist').open = false;
+  byId('note-assist').open = otherLanguage;
   day.max = today();
   day.value = day.max;
   draft.value = '';

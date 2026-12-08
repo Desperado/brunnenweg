@@ -124,6 +124,7 @@
             <strong>{{suggestion}}</strong>
             <p id="suggestion-text" lang="de"></p>
             <label class="adopt"><input type="checkbox" id="use-suggestion"> {{useSuggestion}}</label>
+            <p>{{suggestionHint}}</p>
           </div>
         </details>
       </div>
@@ -178,7 +179,7 @@
           <h3><label for="draft">{{reportText}}</label> <span class="soft">({{editable}})</span></h3>
           <textarea id="draft" lang="de" rows="7" spellcheck="true" aria-describedby="status"></textarea>
           <!-- The same report in the page language, for readers who do not read German. -->
-          <div id="gloss" class="gloss" hidden data-header="{{glossHeader}}" data-seen="{{glossSeen}}" data-path="{{glossPath}}" data-bridge="{{glossBridge}}" data-types="{{glossTypes}}" data-amount="{{glossAmount}}" data-closing="{{glossClosing}}">
+          <div id="gloss" class="gloss" hidden data-header="{{glossHeader}}" data-seen="{{glossSeen}}" data-path="{{glossPath}}" data-bridge="{{glossBridge}}" data-types="{{glossTypes}}" data-amount="{{glossAmount}}" data-translated="{{glossTranslated}}" data-closing="{{glossClosing}}">
             <strong>{{glossTitle}}</strong>
             <div id="gloss-text"></div>
             <p id="gloss-edited" hidden>{{glossEdited}}</p>

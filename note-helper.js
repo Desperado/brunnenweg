@@ -63,7 +63,8 @@ button.addEventListener('click', async () => {
     if (active !== request || request.signal.aborted || source !== notes.value.trim()) return;
     const text = result.target.text.trim();
     if (!text) throw new Error('Empty translation');
-    showSuggestion(text);
+    // Asking for the translation is asking to use it. The report quotes the original too.
+    showSuggestion(text, true);
     use.dispatchEvent(new Event('input', { bubbles: true }));
     use.focus();
   } catch {
