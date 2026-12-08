@@ -12,6 +12,19 @@ test('a precise position selects the observed section of the route', () => {
   }
 });
 
+test('an ordinary phone fix on the route still selects the spot', () => {
+  // Typical outdoor accuracy in a built-up street, and worse beneath the bridge.
+  assert.equal(nearestSpot({ latitude: 52.547889, longitude: 13.394443, accuracy: 20 }), 'path');
+  assert.equal(nearestSpot({ latitude: 52.547934, longitude: 13.395280, accuracy: 28 }), 'path');
+  assert.equal(nearestSpot({ latitude: 52.548084, longitude: 13.393660, accuracy: 20 }), 'bridge');
+});
+
+test('a fix coarser than the corridor, or outside it, never selects a spot', () => {
+  assert.equal(nearestSpot({ latitude: 52.547934, longitude: 13.395280, accuracy: 29 }), 'uncertain');
+  // The street entrance again, now with a fix too vague to call it outside.
+  assert.equal(nearestSpot({ latitude: 52.547539, longitude: 13.394669, accuracy: 15 }), 'uncertain');
+});
+
 test('overlapping or approximate positions leave the choice to the resident', () => {
   assert.equal(nearestSpot({ latitude: 52.547976, longitude: 13.393994, accuracy: 6 }), 'uncertain');
   assert.equal(nearestSpot({ latitude: 52.548084, longitude: 13.393660, accuracy: 150 }), 'uncertain');

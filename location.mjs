@@ -36,8 +36,11 @@ export function nearestSpot({ latitude, longitude, accuracy }) {
   const nearest = Math.min(a, b);
   const uncertainty = accuracy + mapAllowance;
   if (nearest - uncertainty > corridorRadius) return 'outside';
-  // Every point in the accuracy circle must be near this path and closer to it
-  // than the other one. Each distance can change by at most the circle's radius.
-  if (nearest + uncertainty > corridorRadius || Math.abs(a - b) <= 2 * uncertainty) return 'uncertain';
+  // The result only preselects a spot, and the resident is asked to confirm it.
+  // So the fix need not rule the other spot out for every point in its accuracy
+  // circle, which phones rarely achieve here, least of all under the bridge.
+  // It must be no coarser than the corridor, land inside the corridor, and be
+  // closer to one path than to the other by more than its own uncertainty.
+  if (accuracy > corridorRadius || nearest > corridorRadius || Math.abs(a - b) <= uncertainty) return 'uncertain';
   return a < b ? 'path' : 'bridge';
 }
