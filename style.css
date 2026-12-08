@@ -124,6 +124,9 @@ input,textarea{accent-color:var(--blue)}
 .chips label:has(:checked){background:var(--blue);color:#fff;border-color:var(--blue)}
 .chips label:has(:checked) input{accent-color:#fff}
 .chips label:has(:focus-visible){outline:3px solid var(--blue);outline-offset:3px}
+/* "Not specified" is the resting state of an optional choice, so it stays quiet. */
+.chips label:has(input[value=""]:checked){background:var(--blue-soft);color:var(--ink);border-color:var(--ink)}
+.chips label:has(input[value=""]:checked) input{accent-color:var(--blue)}
 
 .error{margin:0;color:var(--error);font-weight:700}
 .error:not(:empty){margin:8px 0 0;padding:8px 10px;border-left:4px solid var(--error);background:#fbe9e7}

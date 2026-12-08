@@ -93,8 +93,22 @@
           <label><input type="checkbox" value="Glasscherben" aria-describedby="waste-error"> {{glass}}</label>
           <label><input type="checkbox" value="Sperrmüll" aria-describedby="waste-error"> {{bulky}}</label>
           <label><input type="checkbox" value="lose Abfälle" aria-describedby="waste-error"> {{litter}}</label>
+          <label><input type="checkbox" value="Elektrogeräte" aria-describedby="waste-error"> {{appliances}}</label>
+          <label><input type="checkbox" value="Altreifen" aria-describedby="waste-error"> {{tyres}}</label>
+          <label><input type="checkbox" value="Einkaufswagen" aria-describedby="waste-error"> {{trolleys}}</label>
+          <label><input type="checkbox" value="Spritzen" aria-describedby="waste-error"> {{syringes}}</label>
         </div>
         <p id="waste-error" class="error" role="alert" data-required="{{chooseWaste}}"></p>
+      </fieldset>
+      <!-- Like the waste types, each value is the German wording that goes into the report. -->
+      <fieldset class="block">
+        <legend>{{amount}} <span class="soft">({{optional}})</span></legend>
+        <div class="chips">
+          <label><input type="radio" name="amount" value="" checked> {{amountNone}}</label>
+          <label><input type="radio" name="amount" value="einzelne Teile"> {{amountFew}}</label>
+          <label><input type="radio" name="amount" value="mehrere Säcke oder Teile"> {{amountSeveral}}</label>
+          <label><input type="radio" name="amount" value="eine größere Ablagerung"> {{amountLarge}}</label>
+        </div>
       </fieldset>
       <div class="block">
         <label class="q" for="notes">{{details}} <span class="soft">({{optional}})</span></label>
@@ -164,7 +178,7 @@
           <h3><label for="draft">{{reportText}}</label> <span class="soft">({{editable}})</span></h3>
           <textarea id="draft" lang="de" rows="7" spellcheck="true" aria-describedby="status"></textarea>
           <!-- The same report in the page language, for readers who do not read German. -->
-          <div id="gloss" class="gloss" hidden data-header="{{glossHeader}}" data-seen="{{glossSeen}}" data-path="{{glossPath}}" data-bridge="{{glossBridge}}" data-types="{{glossTypes}}" data-closing="{{glossClosing}}">
+          <div id="gloss" class="gloss" hidden data-header="{{glossHeader}}" data-seen="{{glossSeen}}" data-path="{{glossPath}}" data-bridge="{{glossBridge}}" data-types="{{glossTypes}}" data-amount="{{glossAmount}}" data-closing="{{glossClosing}}">
             <strong>{{glossTitle}}</strong>
             <div id="gloss-text"></div>
             <p id="gloss-edited" hidden>{{glossEdited}}</p>

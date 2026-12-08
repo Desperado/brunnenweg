@@ -14,7 +14,8 @@ const portal = byId('portal');
 const gloss = byId('gloss');
 // Only readers of another language need the report repeated in theirs.
 const needsGloss = document.documentElement.lang !== draft.lang;
-const wasteTypes = [...form.querySelectorAll('.chips input')];
+const wasteTypes = [...form.querySelectorAll('.chips input[type=checkbox]')];
+const amounts = [...form.querySelectorAll('input[name=amount]')];
 const mapPins = [...document.querySelectorAll('.map-pin')];
 const locate = byId('locate');
 const geoStatus = byId('geo-status');
@@ -115,6 +116,7 @@ function observation() {
     place: form.elements.place.value,
     date: day.value,
     items: wasteTypes.filter(input => input.checked).map(input => input.value),
+    amount: form.elements.amount.value,
     notes: notes.value,
     germanNotes: byId('use-suggestion').checked ? byId('suggestion-text').textContent : ''
   };
@@ -126,6 +128,7 @@ function reportText(entry) {
     'Abfallmeldung – Bezirk Mitte, Flurstück 349',
     'Am ' + date + ' habe ich ' + places[entry.place].sentence + ' Abfall gesehen.',
     entry.items.length ? 'Art des Abfalls: ' + entry.items.join(', ') + '.' : '',
+    entry.amount ? 'Menge: ' + entry.amount + '.' : '',
     entry.germanNotes || entry.notes.trim(),
     'Bitte prüfen Sie die Ablagerung und veranlassen Sie die Beseitigung.'
   ].filter(Boolean).join('\n\n');
@@ -139,10 +142,12 @@ function glossLines(entry) {
     new Intl.DateTimeFormat(document.documentElement.lang, { dateStyle: 'long', timeZone: 'UTC' }).format(seen);
   const items = wasteTypes.filter(input => entry.items.includes(input.value))
     .map(input => input.parentElement.textContent.trim()).join(', ');
+  const amount = amounts.find(input => input.value === entry.amount)?.parentElement.textContent.trim();
   return [
     gloss.dataset.header,
     gloss.dataset.seen.replace('{date}', () => date).replace('{place}', () => gloss.dataset[entry.place]),
     items ? gloss.dataset.types.replace('{items}', () => items) : '',
+    entry.amount && amount ? gloss.dataset.amount.replace('{amount}', () => amount) : '',
     entry.notes.trim(),
     gloss.dataset.closing
   ].filter(Boolean);
@@ -171,7 +176,7 @@ function fitDraft() {
 }
 
 function hasWork(entry) {
-  return Boolean(prepared || entry.place || entry.items.length || entry.notes || entry.date !== day.max || hasPhotos());
+  return Boolean(prepared || entry.place || entry.items.length || entry.amount || entry.notes || entry.date !== day.max || hasPhotos());
 }
 
 function syncHandoff() {
@@ -228,6 +233,7 @@ function validEntry(entry) {
   return entry && typeof entry.date === 'string' && typeof entry.notes === 'string' &&
     (entry.place === '' || Object.hasOwn(places, entry.place)) && Array.isArray(entry.items) &&
     entry.items.every(item => wasteTypes.some(input => input.value === item)) &&
+    (entry.amount === undefined || amounts.some(input => input.value === entry.amount)) &&
     (entry.germanNotes === undefined || typeof entry.germanNotes === 'string');
 }
 
@@ -265,6 +271,7 @@ function restore(state) {
     const suggestion = typeof state.suggestion === 'string' ? state.suggestion : '';
     showSuggestion(entry.germanNotes || suggestion, Boolean(entry.germanNotes));
     for (const input of wasteTypes) input.checked = entry.items.includes(input.value);
+    form.elements.amount.value = entry.amount || '';
     if (validEntry(state.prepared) && state.prepared.place && typeof state.text === 'string') {
       prepared = state.prepared;
       draft.value = state.text;
