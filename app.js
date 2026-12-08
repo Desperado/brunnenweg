@@ -9,6 +9,7 @@ const notes = byId('notes');
 const draft = byId('draft');
 const review = byId('review');
 const status = byId('status');
+const placeStatus = byId('place-status');
 const portal = byId('portal');
 const wasteTypes = [...form.querySelectorAll('.chips input')];
 const mapPins = [...document.querySelectorAll('.map-pin')];
@@ -29,7 +30,7 @@ const places = {
 };
 let prepared = null;
 let canSave = true;
-let manualCopy = false;
+let copyRequest = 0;
 let locationRequest = 0;
 let autoLocationPreference = null;
 try {
@@ -133,16 +134,13 @@ function hasWork(entry) {
 
 function syncHandoff() {
   const offline = !navigator.onLine;
-  const manual = manualCopy || !canSave || !photosSaved();
   byId('offline').hidden = !offline;
-  byId('continue').hidden = manual || offline;
-  portal.hidden = !manual || offline;
+  portal.hidden = offline;
 }
 
 function storageUnavailable() {
   canSave = false;
   byId('privacy').textContent = byId('privacy').dataset.unavailable;
-  syncHandoff();
 }
 
 function snapshot() {
@@ -195,10 +193,10 @@ function switchView(reviewing, focus = true) {
   resetLocationRequest();
   review.hidden = !reviewing;
   form.hidden = reviewing;
-  status.textContent = '';
+  copyRequest++;
+  status.textContent = placeStatus.textContent = '';
   draft.removeAttribute('aria-invalid');
   byId(reviewing ? 'review-photo-slot' : 'form-photo-slot').append(byId('photo-tool'));
-  manualCopy = false;
   syncHandoff();
   byId('keep').hidden = !prepared || draft.value === reportText(prepared);
   if (reviewing) byId('portal-place').textContent = places[prepared.place].note;
@@ -307,34 +305,43 @@ draft.addEventListener('input', () => {
   saveDraft();
 });
 
-async function copyReport(openForm) {
-  const text = draft.value;
-  if (!text.trim()) {
+// The city form opens in its own tab, so each value is copied when the form asks
+// for it. The clipboard holds one value: only the latest copy stays confirmed.
+async function copyValue(read, message, select) {
+  const request = ++copyRequest;
+  const text = read();
+  status.textContent = placeStatus.textContent = '';
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch {
+    if (request !== copyRequest) return;
+    // Without clipboard access, leave the value selected for the device's Copy command.
+    select();
+    message.textContent = message.dataset.manual;
+    return;
+  }
+  if (request !== copyRequest || read() !== text) return;
+  message.textContent = message.dataset.copied;
+}
+
+byId('copy').addEventListener('click', () => {
+  if (!draft.value.trim()) {
+    copyRequest++;
+    placeStatus.textContent = '';
     status.textContent = status.dataset.empty;
     draft.setAttribute('aria-invalid', 'true');
     draft.focus();
     return;
   }
-  try {
-    await navigator.clipboard.writeText(text);
-  } catch {
-    manualCopy = true;
-    syncHandoff();
+  copyValue(() => draft.value, status, () => {
     draft.focus();
     draft.select();
-    status.textContent = status.dataset.manual;
-    return;
-  }
-  if (review.hidden || draft.value !== text) return;
-  status.textContent = status.dataset.copied;
-  if (openForm) {
-    saveDraft();
-    if (canSave && photosSaved()) window.location.assign(portal.href);
-  }
-}
-
-byId('copy').addEventListener('click', () => copyReport(false));
-byId('continue').addEventListener('click', () => copyReport(true));
+  });
+});
+byId('copy-place').addEventListener('click', () => {
+  const place = byId('portal-place');
+  copyValue(() => place.textContent, placeStatus, () => getSelection().selectAllChildren(place));
+});
 byId('back').addEventListener('click', () => {
   switchView(false);
   saveDraft();
@@ -379,7 +386,6 @@ byId('photo-tool').addEventListener('photoschange', () => {
     byId('waste-error').textContent = '';
     wasteTypes[0].removeAttribute('aria-invalid');
   }
-  syncHandoff();
   saveDraft();
 });
 

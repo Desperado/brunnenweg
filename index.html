@@ -146,26 +146,35 @@
         <h2 tabindex="-1" id="heading">{{review}}</h2>
         <button type="button" class="text-link" id="back">{{editObservation}}</button>
       </div>
-      <label class="q" for="draft">{{reportText}} <span class="soft">({{editable}})</span></label>
-      <textarea id="draft" lang="de" rows="7" spellcheck="true" aria-describedby="status"></textarea>
-      <button type="button" class="text-link" id="copy">{{copyOnly}}</button>
-      <p role="status" id="status" class="status" data-copied="{{copied}}" data-manual="{{copyManual}}" data-empty="{{emptyDraft}}"></p>
+      <p class="review-intro">{{handoffIntro}}</p>
 
-      <section class="handoff" aria-labelledby="handoff-title">
-        <h3 id="handoff-title">{{locationTitle}}</h3>
-        <dl class="portal-fields">
-          <dt>{{districtLabel}}</dt><dd lang="de">Mitte</dd>
-          <dt>{{locationLabel}}</dt><dd id="portal-place" lang="de"></dd>
-        </dl>
-        <p class="handoff-hint">{{handoffHint}}</p>
-        <div id="review-photo-slot"></div>
-        <p id="offline" class="offline" role="status" hidden>{{offline}}</p>
-        <button type="button" class="btn btn-sign" id="continue">
-          <span>{{continue}} <span aria-hidden="true">↗</span></span>
-          <span class="btn-sign-domain">ordnungsamt.berlin.de</span>
-        </button>
-        <a class="text-link" id="portal" target="_blank" rel="noopener noreferrer" href="https://ordnungsamt.berlin.de/frontend/meldungNeu/wo" hidden>{{openPortal}} <span aria-hidden="true">↗</span><span class="sr"> ({{newTab}})</span></a>
-      </section>
+      <!-- One step per part of the city form, in the order the form asks for them. -->
+      <ol class="steps" role="list">
+        <li class="step">
+          <h3>{{locationTitle}}</h3>
+          <dl class="portal-fields">
+            <dt>{{districtLabel}}</dt><dd lang="de">Mitte</dd>
+            <dt>{{locationLabel}}</dt><dd id="portal-place" lang="de"></dd>
+          </dl>
+          <button type="button" class="small-btn" id="copy-place">{{copyPlace}}</button>
+          <p role="status" id="place-status" class="status" data-copied="{{placeCopied}}" data-manual="{{placeManual}}"></p>
+          <p class="handoff-hint">{{whereHint}}</p>
+        </li>
+        <li class="step">
+          <h3><label for="draft">{{reportText}}</label> <span class="soft">({{editable}})</span></h3>
+          <textarea id="draft" lang="de" rows="7" spellcheck="true" aria-describedby="status"></textarea>
+          <button type="button" class="small-btn" id="copy">{{copyText}}</button>
+          <p role="status" id="status" class="status" data-copied="{{copied}}" data-manual="{{copyManual}}" data-empty="{{emptyDraft}}"></p>
+          <p class="handoff-hint">{{whatHint}}</p>
+          <div id="review-photo-slot"></div>
+        </li>
+      </ol>
+
+      <p id="offline" class="offline" role="status" hidden>{{offline}}</p>
+      <a class="btn btn-sign" id="portal" target="_blank" rel="noopener noreferrer" href="https://ordnungsamt.berlin.de/frontend/meldungNeu/wo">
+        <span>{{openPortal}} <span aria-hidden="true">↗</span><span class="sr"> ({{newTab}})</span></span>
+        <span class="btn-sign-domain">ordnungsamt.berlin.de</span>
+      </a>
     </div>
 
     <div class="draft-tools" id="draft-tools" hidden>

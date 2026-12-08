@@ -141,12 +141,20 @@ input,textarea{accent-color:var(--blue)}
 .review-heading h2{margin-bottom:0}
 .observation-heading{display:flex;align-items:center;justify-content:space-between;gap:0 12px;flex-wrap:wrap;margin-bottom:14px}
 .observation-heading h2{margin:0}
-.handoff{border-top:2px dashed var(--line);margin-top:8px;padding-top:18px}
-.handoff h3{margin:0 0 12px;font:700 21px/1.25 var(--font-sign)}
+.review-intro{margin:0;font-size:15px;color:var(--ink-2)}
+/* One numbered step per part of the city form, in the form's own order. */
+.steps{list-style:none;margin:0;padding:0;counter-reset:step}
+.step{counter-increment:step;border-top:2px dashed var(--line);margin-top:18px;padding-top:18px}
+.step>h3{display:flex;align-items:center;gap:4px 10px;flex-wrap:wrap;margin:0 0 12px;font:700 21px/1.25 var(--font-sign)}
+.step>h3::before{content:counter(step);flex:none;display:grid;place-items:center;width:32px;height:32px;border:3px solid var(--ink);border-radius:50%;font-size:16px;line-height:1}
+.step .small-btn{margin:10px 0 0}
+.step .status:not(:empty){margin-top:8px}
+#review-photo-slot .photo-tool{margin:16px 0 0}
+#portal{margin-top:22px}
 .portal-fields{display:grid;grid-template-columns:fit-content(39%) 1fr;margin:0;background:var(--blue-soft);border-left:4px solid var(--blue);border-radius:3px;padding:12px 14px;gap:6px 14px;font-size:15px}
 .portal-fields dt{color:var(--ink-2)}
 .portal-fields dd{margin:0;font-weight:650;overflow-wrap:anywhere}
-.handoff-hint{font-size:15px;color:var(--ink-2)}
+.handoff-hint{margin:10px 0 0;font-size:15px;color:var(--ink-2)}
 .status{margin:0;font-size:15px;font-weight:650;color:var(--ink)}
 .status:not(:empty){padding:8px 12px;border-left:3px solid var(--blue);background:var(--blue-soft)}
 #draft{min-height:200px;background:#fffdf3}
