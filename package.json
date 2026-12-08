@@ -1,0 +1,11 @@
+{
+  "name": "brunnenweg",
+  "private": true,
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@browsermt/bergamot-translator": "0.4.9"
+  }
+}

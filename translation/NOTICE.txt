@@ -1,0 +1,11 @@
+Brunnenweg English–German translation
+The Bergamot WebAssembly translator (version 0.4.9) and the Mozilla English–German tiny translation model are used unmodified under the Mozilla Public License 2.0. The license text is included in LICENSE.txt.
+
+Translator source and published package:
+https://github.com/browsermt/bergamot-translator
+https://www.npmjs.com/package/@browsermt/bergamot-translator/v/0.4.9
+
+English–German model source and metadata:
+https://github.com/mozilla/firefox-translations-models/tree/e7957fc407441a5e3e35bbcbf9d60d9b35764618/models/tiny/ende
+
+Release files are identified by their SHA-256 digests in registry.json.
